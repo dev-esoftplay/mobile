@@ -876,7 +876,7 @@ Pastikan data sudah benar sebelum anda melanjutkan, lanjut publish ketikkan runt
 					stringBuilder += "\nid: " + (last_id + 1)
 					let esplibs = Object.keys(pack.dependencies).filter((key) => key.includes("esoftplay"))
 					esplibs.forEach((key) => {
-						stringBuilder += ("\n" + key + ": " + pack.dependencies[key])
+						stringBuilder += ("\n" + key + ": " + pack.dependencies[key].replace("/var/www/html/mobile-master/", ""))
 					})
 					stringBuilder += "\n\nversionName: " + (ajson.expo.ios.buildNumber || ajson.expo.android.versionCode) + '-' + (last_id + 1) + ""
 					const { exec } = require('child_process');
@@ -953,7 +953,7 @@ function doctor() {
 		output.expo = pack.dependencies.expo
 		let esplibs = Object.keys(pack.dependencies).filter((key) => key.includes("esoftplay"))
 		esplibs.forEach((key) => {
-			output[key] = pack.dependencies[key]
+			output[key] = pack.dependencies[key].replace("/var/www/html/mobile-master/", "")
 		})
 	}
 
