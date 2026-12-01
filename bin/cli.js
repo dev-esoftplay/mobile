@@ -1082,7 +1082,8 @@ function devClientPos(file) {
 
 function buildPrepare(include = true) {
 	if (include) {
-		command("esp start")
+		processLocalPackage(true)
+    command("esp start")
 		if (isCustomUpdates())
 			if (!fs.existsSync('./code-signing')) {
 				consoleError("./code-signing not found!")
@@ -1119,7 +1120,8 @@ function buildPrepare(include = true) {
 		}
 	} else {
 		configAvailable(false)
-		excludeOnBuild('ios', false)
+    excludeOnBuild('ios', false)
+    processLocalPackage(false)
 		if (fs.existsSync('./assets/esoftplaymodules')) {
 			command('rm -rf ./modules && mv ./assets/esoftplaymodules modules')
 			consoleSucces("BUILD PREPARE SUCCESS CANCELED..!")
@@ -1131,6 +1133,39 @@ function buildPrepare(include = true) {
 		}
 	}
 	devClientPos(appjson)
+}
+
+function processLocalPackage(include = true) {
+  const SRC_DIR = '/var/www/html/mobile-master'
+  const DEST_DIR = './esoftplaypackages'
+  const PKG = './package.json'
+  const PKG_BACKUP = path.join(DEST_DIR, 'package.json')
+  if (include) {
+    fs.mkdirSync(DEST_DIR, { recursive: true })
+    const tgzFiles = fs.readdirSync(SRC_DIR).filter((f) => f.endsWith('.tgz'))
+    tgzFiles.forEach((f) => {
+      fs.copyFileSync(path.join(SRC_DIR, f), path.join(DEST_DIR, f))
+    })
+
+    if (!fs.existsSync(PKG_BACKUP)) {
+      fs.copyFileSync(PKG, PKG_BACKUP)
+    }
+
+    const pkg = JSON.parse(fs.readFileSync(PKG, 'utf8'))
+    const deps = pkg['dependencies']
+    if (!deps) return
+    Object.keys(deps).forEach((name) => {
+      if (name.includes('esoftplay') && String(deps[name]).includes(SRC_DIR)) {
+        deps[name] = deps[name].replace(SRC_DIR, DEST_DIR)
+      }
+    })
+    fs.writeFileSync(PKG, JSON.stringify(pkg, null, 2) + '\n')
+  } else {
+    if (fs.existsSync(PKG_BACKUP)) {
+      fs.copyFileSync(PKG_BACKUP, PKG)
+    }
+    fs.rmSync(DEST_DIR, { recursive: true, force: true })
+  }
 }
 
 function configAvailable(enabled) {
