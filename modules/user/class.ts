@@ -60,7 +60,7 @@ export default {
         r(user);
         if (callback) callback(user);
       }).catch((nouser) => {
-        topics.get().forEach((topic) => {
+        topics.get()?.forEach?.((topic) => {
           if (topic != 'userAll')
             getMessaging().unsubscribeFromTopic(topic)
         })
@@ -72,7 +72,7 @@ export default {
   /** Klik [disini](https://github.com/dev-esoftplay/mobile-docs/blob/main/modules/user/class.md#delete) untuk melihat dokumentasi*/
   delete(): Promise<void> {
     return new Promise(async (r) => {
-      topics.get().forEach((topic) => {
+      topics.get()?.forEach?.((topic) => {
         if (topic != 'userAll')
           getMessaging().unsubscribeFromTopic(topic)
       })
@@ -108,15 +108,15 @@ export default {
         let user = LibObject.assign({}, _user)()
         if (user) {
           user["user_id"] = user.id
-          Object.keys(user).forEach((userfield) => {
-            Object.keys(post).forEach((postfield) => {
+          Object.keys(user)?.forEach?.((userfield) => {
+            Object.keys(post)?.forEach?.((postfield) => {
               if (postfield == userfield && postfield != "os" && postfield != "token" && postfield != "secretkey" && postfield != "push_id" && postfield != "device") {
                 post[postfield] = user[userfield]
               }
             })
           })
         } else {
-          topics.get().forEach((topic) => {
+          topics.get()?.forEach?.((topic) => {
             if (topic != 'userAll')
               getMessaging().unsubscribeFromTopic(topic)
           })
@@ -130,7 +130,7 @@ export default {
             AsyncStorage.setItem("push_id", String(res.push_id));
             topics.set(res.topics)
             AsyncStorage.setItem("token", String(token))
-            topics.get().forEach((topic) => {
+            topics.get()?.forEach?.((topic) => {
               getMessaging().subscribeToTopic(topic)
             })
             return (res)

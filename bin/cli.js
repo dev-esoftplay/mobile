@@ -731,7 +731,7 @@ async function publish(notes) {
 			}
 			isCustomServer = true
 			consoleSucces("START PULL OTA..")
-			command('cd /var/www/html/ota && git fetch origin master && git reset --hard FETCH_HEAD && git clean -df')
+			command('cd /var/www/html/ota-images && git fetch origin master && git reset --hard FETCH_HEAD && git clean -df')
 			consoleSucces("END PULL OTA..")
 			if ((readToJSON(confjson).updated || 0) < getConfigVersion(ajson.expo.slug)) {
 				consoleError('config.json is outdated, please update to continue!')
@@ -867,7 +867,8 @@ Pastikan data sudah benar sebelum anda melanjutkan, lanjut publish ketikkan runt
 					tm(os.userInfo().username + '@' + os.hostname() + " -- start publishing " + ajson.expo.name + "@" + (last_id + 1))
 					fs.writeFileSync(appjson, JSON.stringify(ajson, undefined, 2))
 					consoleSucces("start publishing " + status.toUpperCase() + " - PUBLISH_ID : " + (last_id + 1))
-					command("rm -rf ./dist && esp start && currentPath=$(pwd) && cd /var/www/html/ota/ && npm run publish $currentPath \"" + notes + "\" && cd $currentPath && rm -rf ./dist")
+					// command("rm -rf ./dist && esp start && currentPath=$(pwd) && cd /var/www/html/ota/ && npm run publish $currentPath \"" + notes + "\" && cd $currentPath && rm -rf ./dist")
+					command("rm -rf ./dist && esp start && currentPath=$(pwd) && cd /var/www/html/ota-images/ && git pull --rebase && sh ./scripts/publish.sh $currentPath \"" + notes + "\" && cd $currentPath && rm -rf ./dist")
 					consoleSucces("Berhasil")
 					var d = new Date();
 					d = new Date(d.getTime() - 3000000);
