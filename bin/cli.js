@@ -384,8 +384,8 @@ function configUpdate(state) {
 		_slug = readToJSON(appdebug).expo.slug
 	}
 	if (_path && _slug) {
-		if (fs.existsSync('/var/www/html/ota/scripts/config_version.js')) {
-			command(`bun /var/www/html/ota/scripts/config_version.js ${_slug} ${newVersion}`)
+		if (fs.existsSync('/var/www/html/ota-images/scripts/config_version.js')) {
+			command(`bun /var/www/html/ota-images/scripts/config_version.js ${_slug} ${newVersion}`)
 		}
 		command(`curl -v -F 'chat_id=-496494136' -F caption='#` + _slug + `\n${newVersion}\n` + os.userInfo().username + '@' + os.hostname() + `' -F document=@` + _path + ` https://api.telegram.org/bot${readToJSON(confjson).config.errorReport.bot}/sendDocument`)
 	}
@@ -571,7 +571,7 @@ function isCustomUpdates() {
 }
 
 function getConfigVersion(slug) {
-	return JSON.parse(fs.readFileSync('/var/www/html/ota/scripts/config_version.json', { encoding: "utf8" }))[slug]
+	return JSON.parse(fs.readFileSync('/var/www/html/ota-images/scripts/config_version.json', { encoding: "utf8" }))[slug]
 }
 
 async function preload_api() {
@@ -821,15 +821,15 @@ async function publish(notes) {
 		}
 		ajson.config.publish_id = last_id + 1
 		if (isCustomServer) {
-			if (!fs.existsSync('/var/www/html/ota/')) {
-				consoleError("ota not found at /var/www/html/ota, please clone it first!")
+			if (!fs.existsSync('/var/www/html/ota-images/')) {
+				consoleError("ota-images not found at /var/www/html/ota-images, please clone it first!")
 				return
 			}
-			const isUpdateExist = fs.existsSync('/var/www/html/ota/updates/' + ajson.expo.runtimeVersion)
+			const isUpdateExist = fs.existsSync('/var/www/html/ota-images/updates/' + ajson.expo.runtimeVersion)
 			let currentUpdate;
 			let date_format_str;
 			if (isUpdateExist) {
-				currentUpdate = fs.readdirSync('/var/www/html/ota/updates/' + ajson.expo.runtimeVersion)[0]
+				currentUpdate = fs.readdirSync('/var/www/html/ota-images/updates/' + ajson.expo.runtimeVersion)[0]
 				let formattedDate = new Date(currentUpdate * 1000).toLocaleString('id', {
 					day: '2-digit',
 					month: 'long',
@@ -1250,7 +1250,7 @@ function build() {
 				return
 			}
 			consoleSucces("START PULL OTA..")
-			command('cd /var/www/html/ota && git fetch origin master && git reset --hard FETCH_HEAD && git clean -df')
+			command('cd /var/www/html/ota-images && git fetch origin master && git reset --hard FETCH_HEAD && git clean -df')
 			consoleSucces("END PULL OTA..")
 
 			if ((readToJSON(confjson).updated || 0) < getConfigVersion(ajson.expo.slug)) {
