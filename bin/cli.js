@@ -571,7 +571,11 @@ function isCustomUpdates() {
 }
 
 function getConfigVersion(slug) {
-	return JSON.parse(fs.readFileSync('/var/www/html/ota-images/scripts/config_version.json', { encoding: "utf8" }))[slug]
+	try {
+		return JSON.parse(fs.readFileSync('/var/www/html/ota-images/scripts/config_version.json', { encoding: "utf8" }))[slug]
+	} catch (error) {
+		return 0
+	}
 }
 
 async function preload_api() {

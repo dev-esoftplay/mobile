@@ -9,7 +9,7 @@ const nextVersion = baseVersion + '-beta' + randomHash
 const newPackJson = { ...packJson, version: nextVersion }
 fs.writeFileSync("./package.json", JSON.stringify(newPackJson, undefined, 2))
 shell("npm pack", { stdio: ['inherit', 'inherit', 'inherit'] })
-shell("cd /var/www/html/mobile-master && git pull")
+shell("cd /var/www/html/mobile-master && git checkout . && git pull --rebase")
 shell("mv -f ./esoftplay-" + nextVersion + ".tgz /var/www/html/mobile-master/esoftplay.tgz")
 console.log("\nbun add /var/www/html/mobile-master/esoftplay.tgz && bun install\n")
 // shell("npm publish --tag beta", { stdio: ['inherit', 'inherit', 'inherit'] })
