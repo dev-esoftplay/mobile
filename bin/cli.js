@@ -872,7 +872,7 @@ Pastikan data sudah benar sebelum anda melanjutkan, lanjut publish ketikkan runt
 					fs.writeFileSync(appjson, JSON.stringify(ajson, undefined, 2))
 					consoleSucces("start publishing " + status.toUpperCase() + " - PUBLISH_ID : " + (last_id + 1))
 					// command("rm -rf ./dist && esp start && currentPath=$(pwd) && cd /var/www/html/ota/ && npm run publish $currentPath \"" + notes + "\" && cd $currentPath && rm -rf ./dist")
-					command("rm -rf ./dist && esp start && currentPath=$(pwd) && cd /var/www/html/ota-images/ && git pull --rebase && sh ./scripts/publish.sh $currentPath \"" + notes + "\" && cd $currentPath && rm -rf ./dist")
+					command("rm -rf ./dist && esp start && currentPath=$(pwd) && cd /var/www/html/ota-images/ && git pull --rebase && bash ./scripts/publish.sh $currentPath \"" + notes + "\" && cd $currentPath && rm -rf ./dist")
 					consoleSucces("Berhasil")
 					var d = new Date();
 					d = new Date(d.getTime() - 3000000);
