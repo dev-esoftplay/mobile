@@ -47,13 +47,25 @@ export function setError(error?: any) {
   }
 }
 
-
+function urlToHash(url: string) {
+  const _URL = new URL(url)
+  let name = url.replace(_URL.origin + '/', "")
+  name = name.substring(0, name.indexOf("?"))
+  name = name.replace(/\/[A-Za-z0-9_-]+,.*/g, "").replace("/", "_")
+  return `\n#path_${name || null}`;
+}
 /** Klik [disini](https://github.com/dev-esoftplay/mobile-docs/blob/main/error.md#reportApiError) untuk melihat dokumentasi*/
 export function reportApiError(fetch: any, error: any) {
   let routes = UserRoutes?.state?.()?.get?.()
   let lastIndex = routes?.routes?.length - 1 ?? 0
   const user = UserClass?.state?.()?.get?.()
   let config = esp?.config?.()
+
+  const error_codes = [500, 501, 502, 503, 504, 505, 506, 507, 508, 510, 511]
+  if (error_codes.filter((x) => error.includes(x.toString())).length > 0) {
+    error = urlToHash(fetch.url) + "\n" + error
+  }
+
   let msg = [
     'slug: ' + "#" + expoConfig?.slug,
     'error: ' + error,
