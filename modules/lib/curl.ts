@@ -119,6 +119,7 @@ export default class m {
   protected async setHeader(): Promise<void> {
     await LibToken.check()
     this.header['token-access'] = (LibToken.get()?.access || "")
+    this.setApiKey(LibToken.get()?.access)
     if (esp.isDebug("")) {
       const installation_id = await LibUtils.getInstallationID()
       this.header['installation-id'] = installation_id
