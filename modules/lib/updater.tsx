@@ -4,6 +4,7 @@ import { LibIcon } from 'esoftplay/cache/lib/icon/import';
 import { LibProgress } from 'esoftplay/cache/lib/progress/import';
 import { LibStyle } from 'esoftplay/cache/lib/style/import';
 import esp from 'esoftplay/esp';
+import useGlobalState from 'esoftplay/global';
 import { createTimeout } from 'esoftplay/timeout';
 
 import Constants from 'expo-constants';
@@ -23,6 +24,9 @@ export function install(): void {
   }, 100)
 
 }
+
+export const shouldLoadingOnDownload = useGlobalState(false)
+export const _onDownloadProgress = useGlobalState(false)
 
 /** Klik [disini](https://github.com/dev-esoftplay/mobile-docs/blob/main/modules/lib/updater.md#alertInstall) untuk melihat dokumentasi*/
 export function alertInstall(title?: string, msg?: string): void {
@@ -46,19 +50,31 @@ export function check(callback?: (isNew: boolean) => void): void {
     return
   }
   Updates.checkForUpdateAsync().then(({ isAvailable }) => {
-    Updates.clearLogEntriesAsync()
-    if (!isAvailable) {
-      callback?.(false)
-      LibProgress?.hide?.()
-    } else {
-      Updates.fetchUpdateAsync()
-        .then(({ isNew }) => {
-          if (isNew && callback)
-            callback?.(isNew)
-        }).catch((e) => {
-          Alert.alert("Update Gagal", e)
-          LibProgress?.hide?.()
-        })
+    if (_onDownloadProgress.get() == false) {
+      _onDownloadProgress.set(true)
+      Updates.clearLogEntriesAsync()
+      if (!isAvailable) {
+        callback?.(false)
+        LibProgress?.hide?.()
+        _onDownloadProgress.reset()
+      } else {
+        if (shouldLoadingOnDownload.get()) {
+          LibProgress.show(esp.lang("lib/updater", "wait_check"))
+        }
+        Updates.fetchUpdateAsync()
+          .then(({ isNew }) => {
+            if (isNew && callback)
+              callback?.(isNew)
+            _onDownloadProgress.reset()
+            shouldLoadingOnDownload.reset()
+            LibProgress?.hide?.()
+          }).catch((e) => {
+            shouldLoadingOnDownload.reset()
+            LibProgress?.hide?.()
+            _onDownloadProgress.reset()
+            Alert.alert("Update Gagal", e)
+          })
+      }
     }
   })
 }
@@ -69,7 +85,7 @@ export default function m(props: LibUpdaterProps): any {
       {
         props.show && esp.appjson().expo.updates.enabled == true &&
         <Pressable
-          style={{ position: 'absolute', ...LibStyle.elevation(5), right: 20, bottom: 20, height: 50, width: 50, borderRadius: 25, justifyContent: 'center', alignItems: 'center', backgroundColor: LibStyle.colorRed }}
+          style={{ position: 'absolute', ...LibStyle.elevation(5), right: 20, bottom: 50, height: 50, width: 50, borderRadius: 25, justifyContent: 'center', alignItems: 'center', backgroundColor: LibStyle.colorRed }}
           onPress={() => {
             if (__DEV__) {
               Alert.alert(esp.lang("lib/updater", "alert_dev"), esp.lang("lib/updater", "alert_dev_msg"))

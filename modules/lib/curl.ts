@@ -4,6 +4,9 @@
 import esp from 'esoftplay/esp';
 import { LibCrypt } from 'esoftplay/cache/lib/crypt/import';
 import { reportApiError } from "esoftplay/error";
+import { LibToken } from 'esoftplay/cache/lib/token/import';
+import { LibUtils } from 'esoftplay/cache/lib/utils/import';
+import { LibDev_tokenProperty } from 'esoftplay/cache/lib/dev_token/import';
 
 //api_logger_import
 
@@ -109,11 +112,19 @@ export default class m {
 
   /** Klik [disini](https://github.com/dev-esoftplay/mobile-docs/blob/main/modules/lib/curl.md#setapikeyapikey-string-void) untuk melihat dokumentasi*/
   protected setApiKey(apiKey: string): void {
-    this.apiKey = apiKey
+    this.apiKey = apiKey || LibToken.get()?.access
   }
 
   /** Klik [disini](https://github.com/dev-esoftplay/mobile-docs/blob/main/modules/lib/curl.md#setheader-promisevoid) untuk melihat dokumentasi*/
   protected async setHeader(): Promise<void> {
+    await LibToken.check()
+    this.header['token-access'] = (LibToken.get()?.access || "")
+    if (esp.isDebug("")) {
+      const installation_id = await LibUtils.getInstallationID()
+      this.header['installation-id'] = installation_id
+      if (!this.url.startsWith("https://storage.googleapis.com/") && LibDev_tokenProperty?.state?.get())
+        this.header['Authorization'] = `Basic ${LibDev_tokenProperty?.state?.get()}`
+    }
     return new Promise((r) => {
       if ((/:\/\/data.*?\/(.*)/g).test(this.url)) {
         this.header["masterkey"] = new LibCrypt().encode(this.url)
@@ -490,6 +501,9 @@ export default class m {
     delete this.fetchConf.options.token
     reportApiError(this.fetchConf, msg)
     esp.mod("lib/progress").hide()
+    if (esp.isDebug("") && msg.includes("401 Unauthorized")) {
+      LibDev_tokenProperty.show.set(true)
+    }
   }
 
   /** Klik [disini](https://github.com/dev-esoftplay/mobile-docs/blob/main/modules/lib/curl.md#getTimeByTimeZonegmt-number-number) untuk melihat dokumentasi*/

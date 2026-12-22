@@ -4,6 +4,7 @@
 import { LibDialog } from 'esoftplay/cache/lib/dialog/import';
 import { LibImage } from 'esoftplay/cache/lib/image/import';
 import { LibLocale } from 'esoftplay/cache/lib/locale/import';
+import { LibDev_token } from 'esoftplay/cache/lib/dev_token/import';
 import { LibNet_status } from 'esoftplay/cache/lib/net_status/import';
 import { LibNotification } from 'esoftplay/cache/lib/notification/import';
 import { LibProgress } from 'esoftplay/cache/lib/progress/import';
@@ -121,6 +122,10 @@ export default function m(props: UserIndexProps): any {
                   <LibProgress />
                   <LibToast />
                   <UserHook />
+                  {
+                    esp.isDebug("") &&
+                    <LibDev_token />
+                  }
                 </>
             }
           </View>

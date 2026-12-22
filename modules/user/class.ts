@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getMessaging } from '@react-native-firebase/messaging';
 import { LibObject } from 'esoftplay/cache/lib/object/import';
 import { LibCrypt } from 'esoftplay/cache/lib/crypt/import';
+import { LibToken } from 'esoftplay/cache/lib/token/import';
 import esp from 'esoftplay/esp';
 import useGlobalState, { useGlobalReturn } from 'esoftplay/global';
 import moment from "esoftplay/moment";
@@ -62,7 +63,7 @@ export default {
       }).catch((nouser) => {
         topics.get()?.forEach?.((topic) => {
           if (topic != 'userAll')
-            getMessaging().unsubscribeFromTopic(topic)
+            getMessaging()?.unsubscribeFromTopic?.(topic)
         })
         r(null);
         if (callback) callback(null);
@@ -74,7 +75,7 @@ export default {
     return new Promise(async (r) => {
       topics.get()?.forEach?.((topic) => {
         if (topic != 'userAll')
-          getMessaging().unsubscribeFromTopic(topic)
+          getMessaging()?.unsubscribeFromTopic?.(topic)
       })
       await Notifications.setBadgeCountAsync(0)
       await AsyncStorage.removeItem("user_notification");
@@ -82,6 +83,7 @@ export default {
       if (esp.config('notification') == 1) {
         esp.mod("user/class").pushToken()
       }
+      await LibToken.reset()
       setTimeout(() => {
         state.reset()
         r()
@@ -118,7 +120,7 @@ export default {
         } else {
           topics.get()?.forEach?.((topic) => {
             if (topic != 'userAll')
-              getMessaging().unsubscribeFromTopic(topic)
+              getMessaging()?.unsubscribeFromTopic?.(topic)
           })
         }
         var push_id = await AsyncStorage.getItem("push_id");
@@ -128,10 +130,10 @@ export default {
         new LibCurl(config.protocol + "://" + config.domain + config.uri + "user/push-token", post,
           (res, msg) => {
             AsyncStorage.setItem("push_id", String(res.push_id));
-            topics.set(res.topics)
+            topics.set(res.topics || [])
             AsyncStorage.setItem("token", String(token))
             topics.get()?.forEach?.((topic) => {
-              getMessaging().subscribeToTopic(topic)
+              getMessaging()?.subscribeToTopic(topic)
             })
             return (res)
           }, (msg) => {
