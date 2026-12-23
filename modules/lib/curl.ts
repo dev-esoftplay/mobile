@@ -174,6 +174,7 @@ export default class m {
       return async (uri: string, post?: any, onDone?: (res: any, msg: string) => void, onFailed?: (error: any, timeout: boolean) => void, debug?: number) => {
         this.isSecure = true
         await this.setHeader();
+        //api_logger_headers
         const _apiKey = apiKey || this.apiKey
         let _post: any = {}
         Object.keys(post).forEach((key) => {
@@ -322,6 +323,7 @@ export default class m {
         this.setUrl(esp.config("url"))
       }
       await this.setHeader()
+      //api_logger_headers
       let options: any = {
         method: !this.post ? "GET" : "POST",
         signal: this.signal,
@@ -395,6 +397,7 @@ export default class m {
       this.setUrl(esp.config("url"))
     }
     await this.setHeader();
+    //api_logger_headers
     if (upload)
       this.header["Content-Type"] = "multipart/form-data"
     else
