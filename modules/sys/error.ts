@@ -75,7 +75,7 @@ export function reportApiError(fetch: any, error: any) {
     'app/pub_id: ' + Constants.appOwnership + '/' + (config?.publish_id || '-'),
     'user_id: ' + user?.id || user?.user_id || '-',
     'username: ' + user?.username || '-',
-    'module:' + routes?.routes?.[lastIndex]?.name,
+    'modules:' + routes?.routes?.map((x) => x.name),
     'fetch: ' + String(JSON.stringify(fetch || {}, undefined, 2)).replace(/[\[\]\{\}\"]+/g, ''),
   ].join('\n')
 
